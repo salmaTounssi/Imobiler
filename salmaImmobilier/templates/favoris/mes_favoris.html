@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Mes Favoris{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+    <h2 class="fw-bold mb-0"><i class="bi bi-heart-fill text-danger me-2"></i>Mes Favoris</h2>
+  </div>
+
+  <div class="row g-4">
+    {% for favori in favoris %}
+    {% with annonce=favori.annonce %}
+    <div class="col-md-6 col-lg-4" id="favori-{{ annonce.id }}">
+      <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+        <button class="btn btn-light rounded-circle position-absolute top-0 end-0 m-2 shadow-sm z-1 toggle-favori" 
+                data-id="{{ annonce.id }}" style="width:40px; height:40px;">
+          <i class="bi bi-heart-fill text-danger"></i>
+        </button>
+
+        <a href="{% url 'annonces:detail' annonce.slug %}">
+          {% with img=annonce.get_image_principale %}
+          <div style="height: 220px; overflow: hidden;">
+            {% if img %}
+              <img src="{{ img.url.url }}" class="w-100 h-100 object-fit-cover hover-zoom" alt="{{ annonce.titre }}">
+            {% else %}
+              <div class="w-100 h-100 bg-light d-flex align-items-center justify-content-center text-muted">Sans image</div>
+            {% endif %}
+          </div>
+          {% endwith %}
+        </a>
+
+        <div class="card-body p-4">
+          <div class="text-accent fw-bold fs-5 mb-1">{{ annonce.prix }} MAD</div>
+          <h5 class="card-title text-truncate mb-2">
+            <a href="{% url 'annonces:detail' annonce.slug %}" class="text-dark text-decoration-none">{{ annonce.titre }}</a>
+          </h5>
+          <p class="text-muted small mb-0"><i class="bi bi-geo-alt me-1"></i>{{ annonce.ville }}</p>
+        </div>
+      </div>
+    </div>
+    {% endwith %}
+    {% empty %}
+    <div class="col-12 text-center py-5">
+      <i class="bi bi-heart text-muted fs-1 mb-3 d-block"></i>
+      <h4 class="fw-bold">Aucun favori pour le moment</h4>
+      <p class="text-muted mb-4">Explorez nos annonces et ajoutez celles qui vous plaisent à vos favoris.</p>
+      <a href="{% url 'annonces:liste' %}" class="btn btn-primary rounded-pill px-4">Parcourir les annonces</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

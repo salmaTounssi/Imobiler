@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}{{ titre_page }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+          <h2 class="fw-bold mb-0">{{ titre_page }}</h2>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Informations principales</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-12">{{ form.titre.label_tag }} {{ form.titre }} <div class="text-danger small">{{ form.titre.errors }}</div></div>
+              <div class="col-md-6">{{ form.type_bien.label_tag }} {{ form.type_bien }} <div class="text-danger small">{{ form.type_bien.errors }}</div></div>
+              <div class="col-md-6">{{ form.type_transaction.label_tag }} {{ form.type_transaction }} <div class="text-danger small">{{ form.type_transaction.errors }}</div></div>
+              <div class="col-12">{{ form.description.label_tag }} {{ form.description }} <div class="text-danger small">{{ form.description.errors }}</div></div>
+            </div>
+
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Localisation & Prix</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">{{ form.prix.label_tag }} {{ form.prix }} <div class="text-danger small">{{ form.prix.errors }}</div></div>
+              <div class="col-md-4">{{ form.ville.label_tag }} {{ form.ville }} <div class="text-danger small">{{ form.ville.errors }}</div></div>
+              <div class="col-md-4">{{ form.adresse.label_tag }} {{ form.adresse }} <div class="text-danger small">{{ form.adresse.errors }}</div></div>
+            </div>
+
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Caractéristiques</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">{{ form.surface.label_tag }} {{ form.surface }} <div class="text-danger small">{{ form.surface.errors }}</div></div>
+              <div class="col-md-4">{{ form.nb_chambres.label_tag }} {{ form.nb_chambres }} <div class="text-danger small">{{ form.nb_chambres.errors }}</div></div>
+              <div class="col-md-4">{{ form.nb_salles_bain.label_tag }} {{ form.nb_salles_bain }} <div class="text-danger small">{{ form.nb_salles_bain.errors }}</div></div>
+            </div>
+
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Équipements</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-auto"><div class="form-check">{{ form.meuble }} {{ form.meuble.label_tag }}</div></div>
+              <div class="col-auto"><div class="form-check">{{ form.parking }} {{ form.parking.label_tag }}</div></div>
+              <div class="col-auto"><div class="form-check">{{ form.piscine }} {{ form.piscine.label_tag }}</div></div>
+              <div class="col-auto"><div class="form-check">{{ form.ascenseur }} {{ form.ascenseur.label_tag }}</div></div>
+              <div class="col-auto"><div class="form-check">{{ form.terrasse }} {{ form.terrasse.label_tag }}</div></div>
+            </div>
+
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Images</h5>
+            {{ image_formset.management_form }}
+            <div class="row g-3 mb-4">
+              {% for img_form in image_formset %}
+              <div class="col-md-6">
+                <div class="card bg-light border-0">
+                  <div class="card-body p-3">
+                    {{ img_form.id }}
+                    {% if img_form.instance.pk %}
+                      <div class="mb-2"><img src="{{ img_form.instance.url.url }}" class="img-thumbnail" width="100"></div>
+                      <div class="form-check text-danger">{{ img_form.DELETE }} <label class="form-check-label">Supprimer cette image</label></div>
+                    {% endif %}
+                    <div class="mb-2">{{ img_form.url.label_tag }} {{ img_form.url }}</div>
+                    <div class="form-check">{{ img_form.principale }} {{ img_form.principale.label_tag }}</div>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="d-grid mt-4">
+              <button type="submit" class="btn btn-primary btn-lg rounded-pill">{{ action }} l'annonce</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

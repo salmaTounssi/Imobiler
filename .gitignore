@@ -1,0 +1,28 @@
+# OS / macOS metadata
+.DS_Store
+__MACOSX/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# Virtualenv
+venv/
+.venv/
+
+# Django
+*.log
+local_settings.py
+
+# Environment variables
+.env
+
+# Media uploads (large files)
+media/
+
+# Node (if any)
+node_modules/
+

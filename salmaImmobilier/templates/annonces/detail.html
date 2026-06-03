@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}{{ annonce.titre }} - {{ annonce.ville }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Fil d'Ariane -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'annonces:liste' %}">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'annonces:liste' %}?ville={{ annonce.ville }}">{{ annonce.ville }}</a></li>
+      <li class="breadcrumb-item active">{{ annonce.titre }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Galerie d'images -->
+      {% if images %}
+      <div id="annonceCarousel" class="carousel slide rounded-4 overflow-hidden mb-4 shadow-sm" data-bs-ride="carousel">
+        <div class="carousel-inner" style="height: 450px;">
+          {% for img in images %}
+          <div class="carousel-item {% if forloop.first %}active{% endif %} h-100">
+            <img src="{{ img.url.url }}" class="d-block w-100 h-100 object-fit-cover" alt="Image">
+          </div>
+          {% endfor %}
+        </div>
+        {% if images.count > 1 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#annonceCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#annonceCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="bg-light rounded-4 d-flex align-items-center justify-content-center mb-4" style="height: 400px;">
+        <span class="text-muted">Aucune image disponible</span>
+      </div>
+      {% endif %}
+
+      <!-- Infos principales -->
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h1 class="fw-bold mb-2">{{ annonce.titre }}</h1>
+          <p class="text-muted fs-5"><i class="bi bi-geo-alt-fill text-primary"></i> {{ annonce.ville }}{% if annonce.adresse %}, {{ annonce.adresse }}{% endif %}</p>
+        </div>
+        <h2 class="text-accent fw-bold mb-0 text-end">
+          {{ annonce.prix }} MAD<br>
+          <small class="text-muted fs-6 fw-normal">{% if annonce.type_transaction == 'LOCATION' %}/mois{% else %}/vente{% endif %}</small>
+        </h2>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <span class="badge bg-primary fs-6 px-3 py-2">{{ annonce.get_type_transaction_display }}</span>
+        <span class="badge bg-dark bg-opacity-75 fs-6 px-3 py-2">{{ annonce.get_type_bien_display }}</span>
+        <span class="badge bg-light text-dark border fs-6 px-3 py-2"><i class="bi bi-arrows-fullscreen me-1"></i>{{ annonce.surface|floatformat:"0" }} m²</span>
+        {% if annonce.nb_chambres %}<span class="badge bg-light text-dark border fs-6 px-3 py-2"><i class="bi bi-door-open me-1"></i>{{ annonce.nb_chambres }} ch.</span>{% endif %}
+        {% if annonce.nb_salles_bain %}<span class="badge bg-light text-dark border fs-6 px-3 py-2"><i class="bi bi-droplet me-1"></i>{{ annonce.nb_salles_bain }} sdb</span>{% endif %}
+      </div>
+
+      <!-- Description -->
+      <h4 class="fw-bold mb-3">Description</h4>
+      <div class="bg-white p-4 rounded-4 shadow-sm mb-4">
+        <p class="mb-0" style="white-space: pre-wrap;">{{ annonce.description }}</p>
+      </div>
+
+      <!-- Équipements -->
+      <h4 class="fw-bold mb-3">Équipements & Caractéristiques</h4>
+      <div class="bg-white p-4 rounded-4 shadow-sm mb-4">
+        <div class="row g-3">
+          {% if annonce.meuble %}<div class="col-sm-4 col-6"><i class="bi bi-check-circle-fill text-success me-2"></i>Meublé</div>{% endif %}
+          {% if annonce.parking %}<div class="col-sm-4 col-6"><i class="bi bi-check-circle-fill text-success me-2"></i>Parking</div>{% endif %}
+          {% if annonce.piscine %}<div class="col-sm-4 col-6"><i class="bi bi-check-circle-fill text-success me-2"></i>Piscine</div>{% endif %}
+          {% if annonce.ascenseur %}<div class="col-sm-4 col-6"><i class="bi bi-check-circle-fill text-success me-2"></i>Ascenseur</div>{% endif %}
+          {% if annonce.terrasse %}<div class="col-sm-4 col-6"><i class="bi bi-check-circle-fill text-success me-2"></i>Terrasse</div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Actions -->
+      {% if user == annonce.proprietaire %}
+      <div class="card border-0 shadow-sm rounded-4 mb-4 border-start border-4 border-warning">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3">Gérer mon annonce</h5>
+          <div class="d-grid gap-2">
+            <a href="{% url 'annonces:modifier' annonce.slug %}" class="btn btn-outline-primary"><i class="bi bi-pencil me-2"></i>Modifier</a>
+            <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash me-2"></i>Supprimer</button>
+          </div>
+        </div>
+      </div>
+      <!-- Modal Suppression -->
+      <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content border-0 rounded-4">
+            <div class="modal-header border-0"><h5 class="modal-title fw-bold">Confirmer la suppression</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">Êtes-vous sûr de vouloir supprimer cette annonce ? Cette action est irréversible.</div>
+            <div class="modal-footer border-0">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+              <form method="post" action="{% url 'annonces:supprimer' annonce.slug %}">{% csrf_token %}<button type="submit" class="btn btn-danger">Supprimer</button></form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Profil Propriétaire & Visite -->
+      <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 80px;">
+        <div class="card-body p-4 text-center">
+          <h5 class="fw-bold mb-4">Contact & Visite</h5>
+          
+          <div class="d-flex align-items-center justify-content-center gap-3 mb-4">
+            {% if annonce.proprietaire.photo_profil %}
+              <img src="{{ annonce.proprietaire.photo_profil.url }}" class="rounded-circle object-fit-cover" width="60" height="60">
+            {% else %}
+              <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fs-4" style="width:60px; height:60px;">{{ annonce.proprietaire.nom|first|upper }}</div>
+            {% endif %}
+            <div class="text-start">
+              <div class="fw-bold">{{ annonce.proprietaire.nom }}</div>
+              <div class="small text-muted">Propriétaire</div>
+            </div>
+          </div>
+
+          {% if not user.is_authenticated %}
+            <div class="alert alert-info small mb-0">Connectez-vous pour contacter le propriétaire et demander une visite.</div>
+            <a href="{% url 'accounts:connexion' %}?next={{ request.path }}" class="btn btn-primary w-100 mt-3 rounded-pill">Se connecter</a>
+          {% elif user.est_visiteur %}
+            <div class="d-grid gap-2">
+              <a href="{% url 'visites:envoyer' annonce.slug %}" class="btn btn-primary rounded-pill"><i class="bi bi-calendar-check me-2"></i>Demander une visite</a>
+              <button class="btn btn-outline-danger rounded-pill toggle-favori" data-id="{{ annonce.id }}">
+                <i class="bi bi-heart{% if est_favori %}-fill{% endif %} me-2"></i>{% if est_favori %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}
+              </button>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

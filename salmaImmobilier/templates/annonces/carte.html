@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Carte Interactive{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  #map { height: calc(100vh - 150px); width: 100%; border-radius: 1rem; z-index: 1; }
+  .custom-popup .leaflet-popup-content-wrapper { border-radius: 1rem; padding: 0; overflow: hidden; border: none; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15); }
+  .custom-popup .leaflet-popup-content { margin: 0; }
+  .popup-card img { width: 100%; height: 120px; object-fit: cover; }
+  .popup-card-body { padding: 10px; }
+  .popup-title { font-weight: bold; font-size: 14px; margin-bottom: 5px; color: #333; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .popup-price { color: var(--bs-primary); font-weight: bold; font-size: 13px; }
+  .popup-meta { color: #6c757d; font-size: 12px; margin-top: 5px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3 px-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Carte des biens immobiliers</h3>
+    <a href="{% url 'annonces:liste' %}" class="btn btn-outline-primary rounded-pill"><i class="bi bi-list-ul me-2"></i>Vue Liste</a>
+  </div>
+  
+  <div class="shadow-sm border rounded-4 bg-white p-2">
+    <div id="map"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const markersData = JSON.parse('{{ markers_json|escapejs }}');
+    
+    // Init map centrée sur le Maroc
+    const map = L.map('map').setView([31.7917, -7.0926], 6);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const bounds = L.latLngBounds();
+    let hasMarkers = false;
+
+    markersData.forEach(data => {
+        if (data.lat && data.lng) {
+            hasMarkers = true;
+            const popupContent = `
+                <div class="popup-card">
+                    ${data.image ? `<img src="${data.image}" alt="">` : '<div style="height:120px;background:#eee;"></div>'}
+                    <div class="popup-card-body">
+                        <div class="popup-price">${data.prix} MAD</div>
+                        <a href="/${data.slug}/" class="popup-title">${data.titre}</a>
+                        <div class="popup-meta">${data.ville} • ${data.type_bien}</div>
+                    </div>
+                </div>
+            `;
+            
+            const marker = L.marker([data.lat, data.lng]).addTo(map);
+            marker.bindPopup(popupContent, { className: 'custom-popup', minWidth: 200 });
+            bounds.extend([data.lat, data.lng]);
+        }
+    });
+
+    if (hasMarkers) {
+        map.fitBounds(bounds, { padding: [50, 50] });
+    }
+});
+</script>
+{% endblock %}

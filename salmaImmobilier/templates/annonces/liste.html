@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Annonces Immobilières{% endblock %}
+
+{% block content %}
+<!-- Header Recherche -->
+<div class="bg-primary text-white py-5 mb-5" style="background: linear-gradient(135deg, var(--bs-primary) 0%, #1a237e 100%);">
+  <div class="container text-center">
+    <h1 class="display-4 fw-bold mb-3">Trouvez votre bien idéal</h1>
+    <p class="lead mb-4 opacity-75">Des milliers d'appartements, maisons et villas dans tout le Maroc</p>
+    
+    <div class="card p-3 shadow rounded-4 border-0 text-start mx-auto" style="max-width: 900px;">
+      <form method="get" action="{% url 'annonces:liste' %}">
+        <div class="row g-2">
+          <div class="col-md-5">
+            {{ form.q }}
+            <datalist id="villes-list">
+              {% for v in villes %}<option value="{{ v }}">{% endfor %}
+            </datalist>
+          </div>
+          <div class="col-md-3">{{ form.type_bien }}</div>
+          <div class="col-md-2">{{ form.type_transaction }}</div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-accent w-100 h-100 fw-bold">
+              <i class="bi bi-search me-2"></i>Rechercher
+            </button>
+          </div>
+        </div>
+        
+        <!-- Filtres avancés (collapse) -->
+        <div class="collapse mt-3" id="filtresAvances">
+          <div class="row g-3">
+            <div class="col-sm-3"><label class="small text-muted">Prix min</label>{{ form.prix_min }}</div>
+            <div class="col-sm-3"><label class="small text-muted">Prix max</label>{{ form.prix_max }}</div>
+            <div class="col-sm-3"><label class="small text-muted">Surface min</label>{{ form.surface_min }}</div>
+            <div class="col-sm-3"><label class="small text-muted">Surface max</label>{{ form.surface_max }}</div>
+          </div>
+        </div>
+        
+        <div class="text-center mt-2">
+          <a class="text-decoration-none small" data-bs-toggle="collapse" href="#filtresAvances" role="button">
+            Filtres avancés <i class="bi bi-chevron-down"></i>
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="container mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h4 fw-bold mb-0">{{ total }} annonce{{ total|pluralize }} trouvée{{ total|pluralize }}</h2>
+    <div class="d-flex align-items-center gap-2">
+      <span class="text-muted small">Trier par:</span>
+      <form method="get" class="d-inline" id="formTri">
+        <!-- Garder les autres params de recherche -->
+        {% for key, value in request.GET.items %}
+          {% if key != 'tri' and key != 'page' and value %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}">
+          {% endif %}
+        {% endfor %}
+        {{ form.tri }}
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {% for annonce in page_obj %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+        <!-- Bouton Favori -->
+        {% if user.is_authenticated and user.est_visiteur %}
+        <button class="btn btn-light rounded-circle position-absolute top-0 end-0 m-2 shadow-sm z-1 toggle-favori" 
+                data-id="{{ annonce.id }}" style="width:40px; height:40px;">
+          <i class="bi bi-heart{% if annonce.id|stringformat:"s" in favoris_ids %}-fill text-danger{% endif %}"></i>
+        </button>
+        {% endif %}
+
+        <!-- Image -->
+        <a href="{% url 'annonces:detail' annonce.slug %}">
+          {% with img=annonce.get_image_principale %}
+          <div style="height: 220px; overflow: hidden;">
+            {% if img %}
+              <img src="{{ img.url.url }}" class="w-100 h-100 object-fit-cover hover-zoom" alt="{{ annonce.titre }}" loading="lazy">
+            {% else %}
+              <div class="w-100 h-100 bg-light d-flex align-items-center justify-content-center text-muted">Sans image</div>
+            {% endif %}
+          </div>
+          {% endwith %}
+        </a>
+
+        <!-- Tags -->
+        <div class="position-absolute top-0 start-0 m-2 d-flex gap-1">
+          <span class="badge bg-primary">{{ annonce.get_type_transaction_display }}</span>
+          <span class="badge bg-dark bg-opacity-75">{{ annonce.get_type_bien_display }}</span>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="text-accent fw-bold fs-5 mb-1">{{ annonce.prix }} MAD{% if annonce.type_transaction == 'LOCATION' %}/mois{% endif %}</div>
+          <h5 class="card-title text-truncate mb-2">
+            <a href="{% url 'annonces:detail' annonce.slug %}" class="text-dark text-decoration-none">{{ annonce.titre }}</a>
+          </h5>
+          <p class="text-muted small mb-3"><i class="bi bi-geo-alt me-1"></i>{{ annonce.ville }}</p>
+          
+          <div class="d-flex gap-3 text-muted small border-top pt-3">
+            <span><i class="bi bi-arrows-fullscreen me-1"></i>{{ annonce.surface|floatformat:"0" }} m²</span>
+            {% if annonce.nb_chambres %}<span><i class="bi bi-door-open me-1"></i>{{ annonce.nb_chambres }} ch.</span>{% endif %}
+            {% if annonce.nb_salles_bain %}<span><i class="bi bi-droplet me-1"></i>{{ annonce.nb_salles_bain }} sdb</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+      <i class="bi bi-search fs-1 text-muted mb-3 d-block"></i>
+      <h4>Aucune annonce trouvée</h4>
+      <p class="text-muted">Essayez de modifier vos critères de recherche.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-5">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+      {% endif %}
+      
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% else %}
+        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+        {% endif %}
+      {% endfor %}
+      
+      {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Soumission auto du formulaire au changement de tri
+document.getElementById('id_tri').addEventListener('change', function() {
+    document.getElementById('formTri').submit();
+});
+</script>
+{% endblock %}

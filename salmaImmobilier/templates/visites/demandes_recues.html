@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Demandes de visite reçues{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4">Demandes de visite reçues</h2>
+
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Visiteur</th>
+            <th>Annonce</th>
+            <th>Date souhaitée</th>
+            <th>Contact</th>
+            <th>Statut</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for demande in demandes %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                {% if demande.visiteur.photo_profil %}
+                  <img src="{{ demande.visiteur.photo_profil.url }}" class="rounded-circle object-fit-cover" width="40" height="40">
+                {% else %}
+                  <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px; height:40px;">{{ demande.visiteur.nom|first|upper }}</div>
+                {% endif %}
+                <div>
+                  <div class="fw-bold">{{ demande.visiteur.nom }}</div>
+                  <div class="small text-muted">{{ demande.visiteur.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td><a href="{% url 'annonces:detail' demande.annonce.slug %}" class="text-dark fw-semibold text-decoration-none">{{ demande.annonce.titre|truncatechars:30 }}</a></td>
+            <td>
+              <div class="fw-semibold">{{ demande.date_souhaitee|date:"d/m/Y" }}</div>
+              {% if demande.heure_souhaitee %}<small class="text-muted">{{ demande.heure_souhaitee|time:"H:i" }}</small>{% endif %}
+            </td>
+            <td>{{ demande.telephone_contact|default:"-" }}</td>
+            <td>
+              {% if demande.statut == 'EN_ATTENTE' %}<span class="badge bg-warning text-dark">En attente</span>
+              {% elif demande.statut == 'ACCEPTEE' %}<span class="badge bg-success">Acceptée</span>
+              {% elif demande.statut == 'REFUSEE' %}<span class="badge bg-danger">Refusée</span>
+              {% else %}<span class="badge bg-secondary">Annulée</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'visites:repondre' demande.id %}" class="btn btn-sm btn-primary rounded-pill px-3">
+                {% if demande.statut == 'EN_ATTENTE' %}Répondre{% else %}Détails{% endif %}
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center py-5 text-muted">Vous n'avez reçu aucune demande de visite.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
